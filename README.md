@@ -41,7 +41,7 @@ Every target builds into its own binary that carries the whole engine. The five 
 `fuzz_json`, `fuzz_ini`, `fuzz_tlv`, `fuzz_puzzle` and `fuzz_portable`.
 
 ```
-build/fuzz_json fuzz seeds/json -out=findings -dict=dictionaries/json.dict
+build/fuzz_json fuzz seeds/json -out=findings
 build/fuzz_json run findings/crashes/id_000000_sig_6_exit_0.bin
 build/fuzz_json tmin findings/crashes/id_000000_sig_6_exit_0.bin smallest.bin
 build/fuzz_json cmin findings/queue minimized_corpus
@@ -259,17 +259,9 @@ The json target with a 30 byte input, 30,000 executions per measurement:
 
 Fork cost dominates on this machine. That is the reason the fork server exists.
 
-The mutation engine on its own, from `bench_mutate`:
-
-| Operation | Rate |
-|---|---|
-| havoc mutation | 524,116 per second |
-| input to state rewriting | 251,395 per second |
-| classify and scan the 64 KB map | 43,669 per second |
-
-The map operations skip eight bytes at a time when they are all zero, which they almost always are.
-Without that the whole loop ran at about 2,000 executions per second because every input paid for
-128 KB of scanning.
+The coverage map operations skip eight bytes at a time when they are all zero, which they almost
+always are. Without that the whole loop ran at about 2,000 executions per second, because every
+input paid for 128 KB of scanning.
 
 ## Fuzzing my SQL database engine
 
@@ -321,13 +313,12 @@ never asked to read a corrupted page.
 ## Layout
 
 ```
-src/         the engine, one concern per file
-include/     the header a target includes
-targets/     five bundled targets plus the harnesses for the SQL engine
-seeds/       starting inputs
-dictionaries/ token files
-tests/       93 test cases across 11 binaries
-bench/       the mutation engine benchmark
+src/          the engine, one concern per file
+include/      the header a target includes
+targets/      five bundled targets plus the harnesses for the SQL engine
+seeds/        starting inputs
+dictionaries/ the SQL keyword token list
+tests/        93 test cases across 11 binaries
 ```
 
 ## Tests

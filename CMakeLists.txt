@@ -169,9 +169,6 @@ if(FUZZ_BUILD_TESTS)
   target_compile_definitions(test_minimize PRIVATE
                              FUZZ_PORTABLE_BINARY="$<TARGET_FILE:fuzz_portable>")
 
-  add_executable(bench_mutate bench/bench_mutate.cpp $<TARGET_OBJECTS:test_stub_target>)
-  target_link_libraries(bench_mutate PRIVATE fuzz_engine)
-
   if(NOT WIN32 AND NOT FUZZ_COVERAGE_BACKEND STREQUAL "manual")
     add_test(NAME ini_overflow_found
              COMMAND fuzz_ini fuzz ${CMAKE_CURRENT_SOURCE_DIR}/seeds/ini
