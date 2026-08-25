@@ -1,0 +1,16 @@
+build*/
+test_cmin_tmp/
+test_min_tmp/
+test_fuzz_*/
+test_journal_tmp/
+test_dict.txt
+out/
+findings*/
+corpus/
+*.o
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.csv
+.DS_Store

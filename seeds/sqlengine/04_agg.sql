@@ -1,0 +1,1 @@
+SELECT count(*), sum(a) FROM t GROUP BY b HAVING count(*) > 1;

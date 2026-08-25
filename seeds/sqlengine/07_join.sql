@@ -1,0 +1,1 @@
+SELECT * FROM t AS x JOIN t AS y ON x.a = y.a WHERE x.b LIKE 'a%%';
