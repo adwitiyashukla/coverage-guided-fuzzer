@@ -84,7 +84,7 @@ target_include_directories(fuzz_engine PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 find_package(Threads REQUIRED)
-target_link_libraries(fuzz_engine PUBLIC Threads::Threads)
+target_link_libraries(fuzz_engine PUBLIC Threads::Threads ${CMAKE_DL_LIBS})
 
 if(MSVC)
   target_compile_definitions(fuzz_engine PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN

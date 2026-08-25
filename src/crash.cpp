@@ -13,6 +13,7 @@
 #if defined(_WIN32)
 #include <windows.h>
 #else
+#include <dlfcn.h>
 #include <fcntl.h>
 #include <unistd.h>
 #endif
@@ -157,10 +158,6 @@ void WatchdogLoop() {
 
 }
 
-#if defined(__GNUC__) || defined(__clang__)
-extern "C" void __sanitizer_set_death_callback(void (*callback)(void)) __attribute__((weak));
-#endif
-
 void SetArtifactDirectory(const std::string& directory) {
   const size_t length = directory.size() < kPathCapacity - 1 ? directory.size() : kPathCapacity - 1;
   std::memcpy(g_directory, directory.data(), length);
@@ -194,9 +191,11 @@ void InstallCrashHandlers() {
   sigaction(SIGFPE, &action, nullptr);
   sigaction(SIGABRT, &action, nullptr);
 #endif
-#if defined(__GNUC__) || defined(__clang__)
-  if (__sanitizer_set_death_callback != nullptr) {
-    __sanitizer_set_death_callback(DeathCallback);
+#if !defined(_WIN32)
+  using DeathCallbackSetter = void (*)(void (*)(void));
+  void* symbol = dlsym(RTLD_DEFAULT, "__sanitizer_set_death_callback");
+  if (symbol != nullptr) {
+    reinterpret_cast<DeathCallbackSetter>(symbol)(DeathCallback);
   }
 #endif
 }
